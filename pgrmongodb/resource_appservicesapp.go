@@ -132,7 +132,10 @@ func (r *appServicesAppResource) Create(ctx context.Context, req resource.Create
 
 	tflog.Info(ctx, "creating mongodb atlas app services app")
 	response, err := createAppServicesApp(r.bearer_token, projectID, clusterName, appName)
-	tflog.Debug(ctx, fmt.Sprintf("%v", response))
+	tflog.Debug(ctx, "created app services app", map[string]interface{}{
+		"app_id":   response["_id"],
+		"app_name": appName,
+	})
 	if err != nil {
 		resp.Diagnostics.AddError(
 			"Error Creating App Services App",
@@ -219,7 +222,10 @@ func (r *appServicesAppResource) Update(ctx context.Context, req resource.Update
 		appName := plan.AppServicesAppName.ValueString()
 		tflog.Info(ctx, "creating mongodb atlas app services app for update plan")
 		response, err := createAppServicesApp(r.bearer_token, projectID, clusterName, appName)
-		tflog.Debug(ctx, fmt.Sprintf("%v", response))
+		tflog.Debug(ctx, "created app services app", map[string]interface{}{
+			"app_id":   response["_id"],
+			"app_name": appName,
+		})
 		if err != nil {
 			resp.Diagnostics.AddError(
 				"Error Creating App Services App",

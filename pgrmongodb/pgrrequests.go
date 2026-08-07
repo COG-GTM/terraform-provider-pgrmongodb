@@ -8,9 +8,9 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"io/ioutil"
 	"net/http"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -106,7 +106,7 @@ func digestRequest(http_method string, uri string, pubkey string, privkey string
 		if http_method == "DELETE" {
 			return nil, nil
 		} else {
-			bodyBytes, err := ioutil.ReadAll(r.Body)
+			bodyBytes, err := io.ReadAll(r.Body)
 			if err != nil {
 				return nil, err
 			}
@@ -156,14 +156,31 @@ func getCnonce() string {
 	return fmt.Sprintf("%x", b)[:16]
 }
 
+var (
+	nonceCountMu sync.Mutex
+	nonceCounts  = map[string]uint32{}
+)
+
+// nextNonceCount returns the next request count for the given server nonce,
+// formatted as the 8-digit lowercase hex value required by RFC 7616.
+func nextNonceCount(nonce string) string {
+	nonceCountMu.Lock()
+	defer nonceCountMu.Unlock()
+	nonceCounts[nonce]++
+	return fmt.Sprintf("%08x", nonceCounts[nonce])
+}
+
+// getDigestAuthrization builds a Digest Authorization header per RFC 7616.
+// MD5 is retained because it is the algorithm negotiated by the MongoDB
+// Atlas digest-authenticated endpoints.
 func getDigestAuthrization(digestParts map[string]string) string {
 	d := digestParts
 	ha1 := getMD5(d["username"] + ":" + d["realm"] + ":" + d["password"])
 	ha2 := getMD5(d["method"] + ":" + d["uri"])
-	nonceCount := 00000013
+	nonceCount := nextNonceCount(d["nonce"])
 	cnonce := getCnonce()
-	response := getMD5(fmt.Sprintf("%s:%s:%v:%s:%s:%s", ha1, d["nonce"], nonceCount, cnonce, d["qop"], ha2))
-	authorization := fmt.Sprintf(`Digest username="%s", realm="%s", nonce="%s", uri="%s", cnonce="%s", nc="%v", qop="%s", response="%s"`,
+	response := getMD5(fmt.Sprintf("%s:%s:%s:%s:%s:%s", ha1, d["nonce"], nonceCount, cnonce, d["qop"], ha2))
+	authorization := fmt.Sprintf(`Digest username="%s", realm="%s", nonce="%s", uri="%s", cnonce="%s", nc=%s, qop="%s", response="%s"`,
 		d["username"], d["realm"], d["nonce"], d["uri"], cnonce, nonceCount, d["qop"], response)
 	return authorization
 }
