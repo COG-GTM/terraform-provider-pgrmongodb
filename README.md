@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- Go 1.25 or newer (`go.mod` sets `go 1.25.0` and pins `toolchain go1.25.14`; with the default `GOTOOLCHAIN=auto`, older Go installs download that toolchain)
+- Go 1.25.14 or newer (`go.mod` sets `go 1.25.0` and `toolchain go1.25.14`; with the default `GOTOOLCHAIN=auto`, an older local Go downloads go1.25.14, and a newer one is used as is)
 
 ## Run provider tests
 
