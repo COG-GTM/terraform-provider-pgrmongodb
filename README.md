@@ -1,5 +1,9 @@
 # Terraform Provider pgrmongodb
 
+## Prerequisites
+
+- Go 1.25 or newer (`go.mod` sets `go 1.25.0` and pins `toolchain go1.25.14`; with the default `GOTOOLCHAIN=auto`, older Go installs download that toolchain)
+
 ## Run provider tests
 
 ```shell
