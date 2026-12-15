@@ -333,7 +333,7 @@ func manageAppFunctionDependency(bearer_token string, projectID string, appServi
 func deleteAllAppFunctionDependencies(bearer_token string, projectID string, appServicesAppID string) error {
 	dependencies, err := getAppFunctionDependencies(bearer_token, projectID, appServicesAppID)
 	if err != nil {
-		return fmt.Errorf("unable to get app function dependencies for subsequent deletion. got error: " + err.Error())
+		return fmt.Errorf("unable to get app function dependencies for subsequent deletion. got error: %w", err)
 	}
 	for i := 0; i < len(dependencies); i++ {
 		depTokens := strings.Split(dependencies[i].ValueString(), " ")
