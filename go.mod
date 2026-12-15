@@ -2,6 +2,8 @@ module terraform-provider-pgrmongodb
 
 go 1.25.0
 
+toolchain go1.25.14
+
 require (
 	github.com/hashicorp/terraform-plugin-framework v1.14.1
 	github.com/hashicorp/terraform-plugin-framework-validators v0.17.0
