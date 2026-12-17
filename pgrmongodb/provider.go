@@ -163,7 +163,17 @@ type AppServicesAuthResponse struct {
 
 func getAppServicesAuthBearerToken(pubkey string, privkey string) (string, error) {
 	client := &http.Client{Timeout: 10 * time.Second}
-	var jsonStr = []byte(`{"username":"` + pubkey + `","apiKey":"` + privkey + `"}`)
+	loginRequest := struct {
+		Username string `json:"username"`
+		APIKey   string `json:"apiKey"`
+	}{
+		Username: pubkey,
+		APIKey:   privkey,
+	}
+	jsonStr, err := json.Marshal(loginRequest)
+	if err != nil {
+		return "", err
+	}
 	req, err := http.NewRequest("POST",
 		"https://services.cloud.mongodb.com/api/admin/v3.0/auth/providers/mongodb-cloud/login",
 		bytes.NewBuffer(jsonStr))
